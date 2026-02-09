@@ -1,38 +1,21 @@
 #include <iostream>
-#include <cstdlib>  // For system() function
+#include "game.h"
+#include "settings.h"
 
-int main(int argc, char* argv[]) {
-    std::string movegenCmd;
-    std::string inputFile;
-    if (argc == 1) {
-        movegenCmd = "movegen Test1.input";
-        inputFile = "Test1.input";
-    } else if (argc == 2) {
-        inputFile = argv[1];
-        movegenCmd = "movegen " + inputFile;
-    } else { // Check for correct number of arguments
-        movegenCmd = "movegen " + inputFile;
-        std::cerr << "Usage: " << argv[0] << " <input_file>" << std::endl;
-        return 1;
-    }
+int main() {
+    std::cout << "Welcome to Abalone!\n";
 
-    // Execute movegen
-    int movegenStatus = system(movegenCmd.c_str());
-    if (movegenStatus != 0) {
-        std::cerr << "Error executing movegen." << std::endl;
-        return 1;
-    }
+    // Create and configure game settings
+    GameSettings settings;
+    settings.setBoardLayout(BoardLayout::STANDARD);              // Choose STANDARD layout
+    settings.setPlayer1Color(PlayerColour::BLACK);               // Player 1 is WHITE, Player 2 auto becomes BLACK
+    settings.setGameMode(GameMode::PLAYER_VS_COMPUTER);          // Set to Human vs AI
+    settings.setMoveLimit(200);                                  // Optional: move limit
+    settings.setTimeLimits(true, 5, 5);                        // Both players have 60 seconds per move
 
-    // Generate moves file name by replacing ".input" with ".moves"
-    std::string movesFile = inputFile.substr(0, inputFile.find_last_of(".")) + ".moves";
-
-    // Execute boardgen
-    std::string boardgenCmd = "boardgen " + inputFile + " " + movesFile;
-    int boardgenStatus = system(boardgenCmd.c_str());
-    if (boardgenStatus != 0) {
-        std::cerr << "Error executing boardgen." << std::endl;
-        return 1;
-    }
+    // Start the game
+    Game game(settings);
+    game.play();
 
     return 0;
 }
